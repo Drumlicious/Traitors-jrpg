@@ -3,922 +3,706 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Traitors: UK Chronicles — JRPG Prediction Game</title>
-  <!-- Retro JRPG Google Fonts -->
+  <title>The Traitors: UK Chronicles</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
   <style>
     :root {
-      --bg-castle: #080c1f;
-      --win-top: #16224a;
-      --win-bot: #0b1028;
-      --border-ivory: #eae6d9;
-      --border-shadow: #4f5878;
+      --bg-deep: #070b1a;
+      --win-top: #131e42;
+      --win-bottom: #080d22;
+      --border: #eae6d9;
+      --border-dim: #6f7c9e;
       --gold: #f5c542;
-      --emerald: #3ed598;
-      --crimson: #e04f5f;
-      --text-white: #ffffff;
-      --text-muted: #b8c0d9;
+      --faithful: #3ed598;
+      --traitor: #e04f5f;
+      --text: #ffffff;
+      --muted: #b8c2db;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      min-height: 100vh;
-      background-color: var(--bg-castle);
-      color: var(--text-white);
+      background: radial-gradient(circle at top, #182347 0%, var(--bg-deep) 65%);
+      color: var(--text);
       font-family: 'VT323', monospace;
-      font-size: 1.25rem;
+      font-size: 20px;
       line-height: 1.3;
+      min-height: 100vh;
+      padding: 16px 12px 48px;
       overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 20% 20%, rgba(62, 213, 152, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 80% 10%, rgba(224, 79, 95, 0.09) 0%, transparent 45%),
-        radial-gradient(circle at 50% 85%, rgba(245, 197, 66, 0.07) 0%, transparent 50%);
     }
 
-    /* Subtle animated starfield / fog dots */
-    .starfield {
+    .stars {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 0;
       background-image:
-        radial-gradient(2px 2px at 20px 30px, #ffffff55, transparent),
-        radial-gradient(2px 2px at 140px 80px, #f5c54266, transparent),
-        radial-gradient(1.5px 1.5px at 280px 40px, #ffffff44, transparent),
-        radial-gradient(2px 2px at 60px 160px, #3ed59844, transparent),
-        radial-gradient(1.5px 1.5px at 210px 190px, #eae6d955, transparent);
-      background-size: 320px 240px;
-      animation: drift 40s linear infinite;
+        radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(2px 2px at 78% 12%, rgba(245,197,66,0.7), transparent),
+        radial-gradient(1px 1px at 45% 32%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(2px 2px at 88% 48%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 22% 72%, rgba(245,197,66,0.6), transparent),
+        radial-gradient(2px 2px at 66% 84%, rgba(255,255,255,0.4), transparent);
+      z-index: 0;
     }
 
-    @keyframes drift {
-      from { transform: translateY(0); }
-      to { transform: translateY(-240px); }
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
     }
 
-    /* Pixel Typography */
-    .font-pixel {
+    .pixel-font {
       font-family: 'Press Start 2P', monospace;
-      letter-spacing: 0.04em;
-    }
-
-    .font-retro {
-      font-family: 'VT323', monospace;
+      letter-spacing: 0.5px;
     }
 
     /* Classic JRPG Double-Bordered Window */
     .jrpg-win {
-      background: linear-gradient(180deg, var(--win-top) 0%, var(--win-bot) 100%);
-      border: 3px solid var(--border-ivory);
+      background: linear-gradient(180deg, var(--win-top) 0%, var(--win-bottom) 100%);
+      border: 3px solid var(--border);
       box-shadow:
-        inset 0 0 0 2px #101836,
-        inset 0 0 0 4px var(--border-shadow),
-        0 6px 0 rgba(0, 0, 0, 0.55);
+        0 0 0 3px #090e24,
+        0 0 0 6px var(--border-dim),
+        0 10px 28px rgba(0,0,0,0.65);
       border-radius: 6px;
-      position: relative;
+      padding: 16px;
+      margin-bottom: 18px;
     }
 
-    .jrpg-win-gold {
-      border-color: var(--gold);
-      box-shadow:
-        inset 0 0 0 2px #101836,
-        inset 0 0 0 4px #8f6b1e,
-        0 6px 0 rgba(0, 0, 0, 0.6);
+    .title-banner {
+      text-align: center;
+      padding: 18px 12px;
     }
 
-    /* Crisp Pixel SVG Rendering */
-    .pixel-svg {
-      shape-rendering: crispEdges;
-      image-rendering: pixelated;
-    }
-
-    /* Blinking JRPG Cursor */
-    @keyframes blink-cursor {
-      0%, 49% { opacity: 1; transform: translateX(0); }
-      50%, 100% { opacity: 0.25; transform: translateX(3px); }
-    }
-
-    .cursor-blink {
-      display: inline-block;
+    .title-banner h1 {
+      font-size: 16px;
       color: var(--gold);
-      animation: blink-cursor 0.9s steps(1) infinite;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 0 #000;
+      line-height: 1.5;
     }
 
-    /* JRPG Inputs & Selects */
-    .jrpg-input, .jrpg-select {
-      width: 100%;
-      background-color: #070b1a;
-      color: var(--text-white);
-      border: 2px solid var(--border-ivory);
+    .subtitle {
+      font-size: 18px;
+      color: var(--muted);
+    }
+
+    .sync-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border: 2px solid var(--border-dim);
       border-radius: 4px;
-      padding: 0.55rem 0.75rem;
-      font-family: 'VT323', monospace;
-      font-size: 1.3rem;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      font-size: 15px;
+      color: var(--gold);
+      background: rgba(0,0,0,0.35);
     }
 
-    .jrpg-input:focus, .jrpg-select:focus {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.35);
-    }
-
-    /* JRPG Buttons */
-    .jrpg-btn {
+    label.field-label {
+      display: block;
       font-family: 'Press Start 2P', monospace;
-      font-size: 0.7rem;
-      padding: 0.8rem 1.1rem;
-      border: 3px solid var(--border-ivory);
+      font-size: 10px;
+      color: var(--gold);
+      margin: 14px 0 8px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select {
+      width: 100%;
+      background: #070b1c;
+      color: var(--text);
+      border: 2px solid var(--border);
       border-radius: 4px;
-      background: linear-gradient(180deg, #24356e 0%, #111a3b 100%);
-      color: var(--text-white);
-      cursor: pointer;
-      box-shadow: 0 4px 0 #040712;
-      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      padding: 10px 12px;
+      font-family: 'VT323', monospace;
+      font-size: 21px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
-      text-transform: uppercase;
-    }
-
-    .jrpg-btn:hover {
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    .jrpg-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #040712;
-    }
-
-    .jrpg-btn-gold {
-      background: linear-gradient(180deg, #e5b94e 0%, #b3801e 100%);
-      color: #080c1f;
-      border-color: #fff6d1;
-    }
-
-    .jrpg-btn-gold:hover {
-      background: linear-gradient(180deg, #f5cb5c 0%, #c99226 100%);
-      color: #080c1f;
-    }
-
-    /* Avatar Slot */
-    .avatar-slot {
-      background: #0a1026;
-      border: 2px solid var(--border-shadow);
+      gap: 8px;
+      background: #1b2a5b;
+      color: var(--text);
+      border: 2px solid var(--border);
       border-radius: 4px;
-      padding: 0.45rem;
+      padding: 12px 16px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
       cursor: pointer;
-      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:hover { background: #263b7a; border-color: var(--gold); }
+    .btn:active { transform: translateY(1px); }
+    .btn-gold { background: #4a390e; border-color: var(--gold); color: var(--gold); }
+    .btn-gold:hover { background: #634d14; }
+    .btn-danger { background: #4d1924; border-color: var(--traitor); color: #ffd4d9; }
+    .btn-full { width: 100%; }
+
+    .cursor-blink {
+      color: var(--gold);
+      animation: blink 0.9s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      to { visibility: hidden; }
+    }
+
+    /* Avatar Grid */
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+
+    @media (max-width: 480px) {
+      .avatar-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    }
+
+    .avatar-card {
+      background: #0a1026;
+      border: 2px solid var(--border-dim);
+      border-radius: 4px;
+      padding: 6px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .avatar-slot:hover {
-      border-color: var(--border-ivory);
-      background: #141f45;
-    }
-
-    .avatar-slot.selected {
-      border: 3px solid var(--gold);
-      background: #1c2957;
-      box-shadow: 0 0 12px rgba(245, 197, 66, 0.35);
-      transform: scale(1.04);
-    }
-
-    .avatar-slot.selected::before {
-      content: '▶';
-      position: absolute;
-      top: 2px;
-      left: 3px;
-      font-size: 0.65rem;
-      color: var(--gold);
-      font-family: 'Press Start 2P', monospace;
-    }
-
-    /* Mini HP / MP Bars */
-    .stat-bar-bg {
-      height: 8px;
-      background: #050814;
-      border: 1px solid #4f5878;
-      border-radius: 2px;
-      overflow: hidden;
-      width: 100%;
-    }
-
-    .stat-bar-hp {
-      height: 100%;
-      background: linear-gradient(90deg, #27a974, var(--emerald));
-      transition: width 0.35s ease;
-    }
-
-    .stat-bar-mp {
-      height: 100%;
-      background: linear-gradient(90deg, #ad2d3c, var(--crimson));
-      transition: width 0.35s ease;
-    }
-
-    /* Command Tabs */
-    .nav-tab {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 0.6rem;
-      padding: 0.65rem 0.4rem;
-      text-align: center;
-      border: 2px solid transparent;
-      border-radius: 4px;
-      color: var(--text-muted);
       cursor: pointer;
-      transition: all 0.15s ease;
+      position: relative;
+      transition: border-color 0.12s, background 0.12s;
     }
 
-    .nav-tab.active {
-      color: var(--gold);
-      background: rgba(245, 197, 66, 0.12);
+    .avatar-card:hover { border-color: var(--border); }
+    .avatar-card.selected {
       border-color: var(--gold);
+      background: #1b2852;
+      box-shadow: 0 0 0 2px rgba(245,197,66,0.35);
     }
 
-    /* Toast Notification */
-    #toast-box {
+    .avatar-card svg {
+      width: 42px;
+      height: 42px;
+      image-rendering: pixelated;
+    }
+
+    .avatar-num {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .class-box {
+      background: rgba(0,0,0,0.35);
+      border: 2px solid var(--border-dim);
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .class-box-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .nav-btn {
+      background: #0d1530;
+      border: 2px solid var(--border-dim);
+      border-radius: 4px;
+      color: var(--muted);
+      padding: 10px 4px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .nav-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: #1b2852;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Rows & Badges */
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      border: 1px solid currentColor;
+    }
+
+    .pill-gold { color: var(--gold); }
+    .pill-faithful { color: var(--faithful); }
+    .pill-traitor { color: var(--traitor); }
+    .pill-muted { color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .ep-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed var(--border-dim);
+    }
+
+    .note-box {
+      background: rgba(245, 197, 66, 0.08);
+      border: 2px solid var(--gold);
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 18px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      cursor: pointer;
+    }
+
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--gold); }
+
+    /* Leaderboard */
+    .party-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 8px;
+      border-bottom: 2px dashed rgba(111,124,158,0.45);
+    }
+
+    .party-row:last-child { border-bottom: none; }
+
+    .party-rank {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--gold);
+      min-width: 44px;
+    }
+
+    .party-sprite svg {
+      width: 44px;
+      height: 44px;
+      image-rendering: pixelated;
+    }
+
+    .party-info { flex: 1; min-width: 0; }
+
+    .party-name {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--text);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .party-sub {
+      font-size: 17px;
+      color: var(--muted);
+    }
+
+    .party-exp {
+      text-align: right;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: var(--gold);
+      min-width: 82px;
+    }
+
+    /* Toast */
+    .toast {
       position: fixed;
-      bottom: 84px;
+      bottom: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      z-index: 50;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      width: min(92vw, 440px);
+      transform: translateX(-50%);
+      background: #101836;
+      border: 2px solid var(--gold);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 4px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      z-index: 999;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.65);
     }
 
-    #toast-box.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    /* Cast Codex */
+    .cast-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
-    /* Smooth tab fade */
-    .tab-panel {
-      animation: panelFade 0.2s ease;
+    @media (max-width: 460px) {
+      .cast-grid { grid-template-columns: 1fr; }
     }
 
-    @keyframes panelFade {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    .cast-item {
+      background: #091026;
+      border: 2px solid var(--border-dim);
+      border-radius: 4px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cast-item.dead { opacity: 0.6; border-color: var(--traitor); }
+
+    .rules-list {
+      padding-left: 18px;
+      margin-top: 8px;
+    }
+
+    .rules-list li {
+      margin-bottom: 6px;
+    }
+
+    .gm-toggle {
+      margin-top: 10px;
+      text-align: center;
     }
   </style>
 </head>
-<body class="pb-24">
-  <div class="starfield"></div>
+<body>
+  <div class="stars"></div>
+  <div class="app">
+    <div class="jrpg-win title-banner">
+      <h1>★ THE TRAITORS: UK CHRONICLES ★</h1>
+      <div class="subtitle">~ 8-BIT JRPG PREDICTION HALL ~</div>
+      <div class="sync-badge" id="syncBadge">MODE: LOCAL DEMO</div>
+    </div>
 
-  <!-- MAIN CONTAINER -->
-  <div class="relative z-10 max-w-2xl mx-auto px-3 py-4 sm:py-6">
+    <!-- SCREEN A: NEW GAME / CHARACTER SELECT -->
+    <div id="entryScreen" class="jrpg-win">
+      <div class="ep-header">
+        <span class="pixel-font" style="font-size:11px; color:var(--gold);">NEW GAME</span>
+        <span class="status-pill pill-faithful">NO PASSWORDS</span>
+      </div>
 
-    <!-- ====================================================== -->
-    <!-- SCREEN 1: NEW GAME / CHARACTER & CLASS SELECT          -->
-    <!-- ====================================================== -->
-    <section id="entry-screen" class="space-y-4">
-      <div class="jrpg-win jrpg-win-gold p-4 sm:p-6 text-center space-y-2">
-        <div class="text-xs font-pixel text-[#F5C542] tracking-widest">
-          ★ UK EDITION • FRIEND LEAGUE ★
+      <label class="field-label" for="nicknameInput">ENTER NICKNAME (NO REAL EMAILS):</label>
+      <input type="text" id="nicknameInput" maxlength="20" placeholder="e.g. Daniel" />
+
+      <label class="field-label">CHOOSE YOUR CLASS (10 SPRITES):</label>
+      <div id="avatarGrid" class="avatar-grid"></div>
+
+      <div class="class-box">
+        <div class="class-box-title" id="selectedClassTitle">CLASS: DARK ROGUE</div>
+        <div id="selectedClassPerk" style="font-size:19px; color:var(--muted);">Watches the shadows at the Round Table.</div>
+      </div>
+
+      <button type="button" id="enterCastleBtn" class="btn btn-gold btn-full">
+        <span class="cursor-blink">▶</span> ENTER THE CASTLE
+      </button>
+    </div>
+
+    <!-- MAIN GAME SCREENS -->
+    <div id="mainScreen" class="hidden">
+      <div class="nav-bar">
+        <button type="button" class="nav-btn active" data-tab="predict">PREDICT</button>
+        <button type="button" class="nav-btn" data-tab="standings">STATUS</button>
+        <button type="button" class="nav-btn" data-tab="codex">CODEX</button>
+        <button type="button" class="nav-btn" data-tab="rules">RULES</button>
+      </div>
+
+      <!-- TAB 1: PREDICTIONS -->
+      <div id="tab-predict" class="jrpg-win">
+        <div class="ep-header">
+          <div>
+            <span class="pixel-font" style="font-size:11px; color:var(--gold);" id="predictTitle">EPISODE 1</span>
+            <div style="font-size:17px; color:var(--muted);" id="blockLabel">Block 1 (Eps 1–2)</div>
+          </div>
+          <div style="min-width:140px;">
+            <select id="episodeSelect"></select>
+          </div>
         </div>
-        <h1 class="font-pixel text-base sm:text-xl text-white leading-relaxed drop-shadow">
-          THE TRAITORS:<br />
-          <span class="text-[#F5C542]">UK CHRONICLES</span>
-        </h1>
-        <p class="font-retro text-lg sm:text-xl text-[#B8C0D9]">
-          ~ EPISODE 1 : THE CASTLE ~
+
+        <div id="ep1Notice" class="note-box hidden">
+          <strong>Episode 1 Rule:</strong> No banishment, murder, or recruitment guesses on Episode 1. Lock in your <strong>Favourite Faithful</strong> &amp; <strong>Favourite Traitor</strong> for Block 1 (Episodes 1–2) below!
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="banishedSelect">BANISHED (+10 EXP)</label>
+            <select id="banishedSelect"></select>
+          </div>
+          <div>
+            <label class="field-label" for="murderedSelect">MURDERED (+10 EXP)</label>
+            <select id="murderedSelect"></select>
+          </div>
+        </div>
+
+        <label class="field-label" for="recruitedSelect">RECRUITED (+15 EXP)</label>
+        <select id="recruitedSelect"></select>
+
+        <div class="class-box" style="margin-top:16px;">
+          <div class="class-box-title" id="blockHeader">2-EPISODE BLOCK PICKS (EPS 1–2)</div>
+          <div style="font-size:17px; color:var(--muted); margin-bottom:8px;">
+            Chosen for 2 episodes at a time (1–2, 3–4, 5–6, etc.). Multiple friends can pick the same contestant.
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" style="margin-top:4px; color:var(--faithful);" for="favFaithfulSelect">FAV FAITHFUL (+5/+15 EXP)</label>
+              <select id="favFaithfulSelect"></select>
+            </div>
+            <div>
+              <label class="field-label" style="margin-top:4px; color:var(--traitor);" for="favTraitorSelect">FAV TRAITOR (+5/+20 EXP)</label>
+              <select id="favTraitorSelect"></select>
+            </div>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="lateEntryCheck" />
+          <span>Mark as <strong>Late Entry</strong> (submitted after episode started)</span>
+        </label>
+
+        <button type="button" id="submitPickBtn" class="btn btn-gold btn-full">
+          <span class="cursor-blink">▶</span> SUBMIT TURN
+        </button>
+
+        <div style="display:flex; justify-content:space-between; margin-top:12px; gap:8px;">
+          <button type="button" id="refreshBtn" class="btn" style="flex:1;">↻ REFRESH</button>
+          <button type="button" id="switchPlayerBtn" class="btn" style="flex:1;">CHANGE AVATAR</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: PARTY STANDINGS / LEADERBOARD -->
+      <div id="tab-standings" class="jrpg-win hidden">
+        <div class="ep-header">
+          <span class="pixel-font" style="font-size:11px; color:var(--gold);">=== PARTY STANDINGS ===</span>
+          <span class="status-pill pill-gold" id="standingsEpBadge">EP 1–12</span>
+        </div>
+        <div id="leaderboardList"></div>
+
+        <div class="gm-toggle">
+          <button type="button" id="toggleGmBtn" class="btn">⚙ GM RESULTS PANEL</button>
+        </div>
+
+        <div id="gmPanel" class="class-box hidden" style="margin-top:14px;">
+          <div class="class-box-title">GM RESULTS PANEL (ADMIN ONLY)</div>
+          <label class="field-label" for="gmEpisodeSelect">EPISODE TO RECORD:</label>
+          <select id="gmEpisodeSelect"></select>
+
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="gmBanished">ACTUAL BANISHED:</label>
+              <select id="gmBanished"></select>
+            </div>
+            <div>
+              <label class="field-label" for="gmMurdered">ACTUAL MURDERED:</label>
+              <select id="gmMurdered"></select>
+            </div>
+          </div>
+
+          <label class="field-label" for="gmRecruited">ACTUAL RECRUITED:</label>
+          <select id="gmRecruited"></select>
+
+          <label class="field-label" for="gmKeyInput">GM SECRET KEY (NOT STORED):</label>
+          <input type="password" id="gmKeyInput" placeholder="Required only when Sheets sync is ON" />
+
+          <button type="button" id="saveResultBtn" class="btn btn-danger btn-full" style="margin-top:12px;">
+            SAVE OFFICIAL RESULT
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 3: CAST CODEX -->
+      <div id="tab-codex" class="jrpg-win hidden">
+        <div class="ep-header">
+          <span class="pixel-font" style="font-size:11px; color:var(--gold);">CAST CODEX</span>
+          <span class="status-pill pill-muted">PRESET ROSTER</span>
+        </div>
+        <p style="color:var(--muted); margin-bottom:10px; font-size:18px;">
+          Swap these placeholder names for the official UK cast inside your Google Sheet's <strong>Cast</strong> tab once Episode 1 airs.
         </p>
+        <div id="castCodexList" class="cast-grid"></div>
       </div>
 
-      <div class="jrpg-win p-4 sm:p-6 space-y-5">
-        <!-- Nickname Input -->
-        <div>
-          <label for="nickname-input" class="block font-pixel text-[11px] text-[#F5C542] mb-2">
-            <span class="cursor-blink mr-1">▶</span> ENTER NICKNAME (NO EMAIL NEEDED)
-          </label>
-          <input
-            id="nickname-input"
-            type="text"
-            maxlength="16"
-            placeholder="e.g. Daniel"
-            class="jrpg-input"
-          />
+      <!-- TAB 4: RULES -->
+      <div id="tab-rules" class="jrpg-win hidden">
+        <div class="ep-header">
+          <span class="pixel-font" style="font-size:11px; color:var(--gold);">CHRONICLE RULES</span>
         </div>
-
-        <!-- 10 Preset 8-bit JRPG Avatars -->
-        <div>
-          <div class="font-pixel text-[11px] text-[#F5C542] mb-2">
-            CHOOSE YOUR CLASS (10 SPRITES):
-          </div>
-          <div id="avatar-grid" class="grid grid-cols-5 gap-2">
-            <!-- Populated via JS -->
-          </div>
-        </div>
-
-        <!-- Selected Class Info Box -->
-        <div class="bg-[#070b1a] border-2 border-[#4f5878] rounded p-3 flex items-center gap-3">
-          <div id="selected-avatar-preview" class="shrink-0 w-14 h-14 flex items-center justify-center bg-[#101836] border-2 border-[#F5C542] rounded">
-            <!-- SVG preview -->
-          </div>
-          <div class="min-w-0">
-            <div id="selected-class-name" class="font-pixel text-[11px] text-[#F5C542] truncate">
-              LANTERN MAGE
-            </div>
-            <div id="selected-class-perk" class="font-retro text-lg text-[#B8C0D9] leading-tight mt-0.5">
-              Guides allies through the castle fog.
-            </div>
-          </div>
-        </div>
-
-        <!-- Enter Castle Button -->
-        <div class="pt-1">
-          <button id="enter-castle-btn" type="button" class="jrpg-btn jrpg-btn-gold w-full py-4 text-xs">
-            <span class="cursor-blink text-[#080C1F]">▶</span> ENTER THE CASTLE
-          </button>
-        </div>
-      </div>
-
-      <p class="text-center font-retro text-base text-[#B8C0D9]/80">
-        Saves locally in this prototype • Ready to connect to Google Sheets
-      </p>
-    </section>
-
-    <!-- ====================================================== -->
-    <!-- MAIN APP DASHBOARD (AFTER ENTERING CASTLE)             -->
-    <!-- ====================================================== -->
-    <section id="app-screen" class="hidden space-y-4">
-
-      <!-- Top Player Header Bar -->
-      <header class="jrpg-win p-3 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="header-avatar" class="w-11 h-11 shrink-0 bg-[#070b1a] border-2 border-[#F5C542] rounded flex items-center justify-center">
-            <!-- Player SVG -->
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span id="header-name" class="font-pixel text-[11px] text-white truncate">PLAYER</span>
-              <span id="header-rank" class="font-pixel text-[9px] text-[#080C1F] bg-[#F5C542] px-1.5 py-0.5 rounded">LV.1</span>
-            </div>
-            <div id="header-class" class="font-retro text-base text-[#B8C0D9] truncate">
-              Lantern Mage
-            </div>
-          </div>
-        </div>
-        <div class="text-right shrink-0">
-          <div id="header-exp" class="font-pixel text-xs text-[#3ED598]">0 EXP</div>
-          <button id="switch-profile-btn" type="button" class="font-retro text-sm text-[#B8C0D9] underline hover:text-[#F5C542]">
-            Change Class
-          </button>
-        </div>
-      </header>
-
-      <!-- ================= TAB 1: PREDICT ================= -->
-      <div id="tab-predict" class="tab-panel space-y-4">
-        <!-- JRPG Narrator Dialogue Box -->
-        <div class="jrpg-win p-3.5 flex gap-3 items-start">
-          <div class="w-12 h-12 shrink-0 bg-[#070b1a] border-2 border-[#EAE6D9] rounded flex items-center justify-center" id="narrator-icon">
-            <!-- Owl/Host mini SVG -->
-          </div>
-          <div class="min-w-0">
-            <div class="font-pixel text-[10px] text-[#F5C542] mb-1">CASTLE CHRONICLER</div>
-            <p id="narrator-text" class="font-retro text-xl text-white leading-snug">
-              "Night falls on Ardross Castle... Choose your predictions for Episode 2!"
-            </p>
-          </div>
-        </div>
-
-        <!-- Episode Selector & Block Status -->
-        <div class="jrpg-win p-4 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#4f5878] pb-3">
-            <div>
-              <label for="episode-select" class="block font-pixel text-[10px] text-[#F5C542] mb-1">
-                SELECT EPISODE
-              </label>
-              <select id="episode-select" class="jrpg-select py-1.5 text-lg w-auto min-w-[170px]">
-                <!-- Populated 1..12 -->
-              </select>
-            </div>
-            <div class="text-right space-y-1">
-              <div id="block-badge" class="inline-block font-pixel text-[9px] px-2 py-1 rounded bg-[#1c2957] border border-[#F5C542] text-[#F5C542]">
-                BLOCK 1: EPS 1–3
-              </div>
-              <div>
-                <label class="inline-flex items-center gap-1.5 font-retro text-base text-[#EAE6D9] cursor-pointer">
-                  <input id="late-entry-toggle" type="checkbox" class="accent-[#F5C542] w-4 h-4" />
-                  <span>Mark as Late Entry</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Weekly Battle Commands -->
-          <div id="episode-commands-box" class="space-y-3">
-            <div class="font-pixel text-[10px] text-[#EAE6D9]">
-              <span class="cursor-blink mr-1">▶</span> EPISODE COMMANDS
-            </div>
-
-            <div>
-              <label for="pick-banish" class="flex justify-between font-retro text-lg mb-1">
-                <span class="text-[#EAE6D9]">BANISH (Round Table)</span>
-                <span class="text-[#F5C542]">+10 EXP</span>
-              </label>
-              <select id="pick-banish" class="jrpg-select"></select>
-            </div>
-
-            <div>
-              <label for="pick-murder" class="flex justify-between font-retro text-lg mb-1">
-                <span class="text-[#E04F5F]">MURDER (Conclave)</span>
-                <span class="text-[#F5C542]">+10 EXP</span>
-              </label>
-              <select id="pick-murder" class="jrpg-select"></select>
-            </div>
-
-            <div>
-              <label for="pick-recruit" class="flex justify-between font-retro text-lg mb-1">
-                <span class="text-[#B8C0D9]">RECRUIT (Twist / Seduction)</span>
-                <span class="text-[#F5C542]">+15 EXP</span>
-              </label>
-              <select id="pick-recruit" class="jrpg-select"></select>
-            </div>
-          </div>
-
-          <div id="ep1-commands-notice" class="hidden bg-[#070b1a] border-2 border-[#F5C542]/70 rounded p-3 space-y-1">
-            <div class="font-pixel text-[9px] text-[#F5C542]">EPISODE 1 PROLOGUE</div>
-            <p class="font-retro text-lg text-[#B8C0D9]">
-              No banishments, murders, or recruitments take place on Episode 1. Elimination guesses unlock from <strong class="text-white">Episode 2</strong> onward — lock in your Block 1 (Eps 1–2) favourites below!
-            </p>
-          </div>
-
-          <!-- 2-Episode Block Picks -->
-          <div class="bg-[#070b1a] border-2 border-[#4f5878] rounded p-3 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-1">
-              <div class="font-pixel text-[10px] text-[#F5C542]">
-                ★ 2-EPISODE BLOCK PICKS
-              </div>
-              <div id="block-lock-label" class="font-retro text-base text-[#3ED598]">
-                Active for Eps 1–2
-              </div>
-            </div>
-            <p class="font-retro text-base text-[#B8C0D9] -mt-1">
-              Multiple friends can pick the same contestant. Changing here updates this 2-episode block.
-            </p>
-
-            <div>
-              <label for="pick-fav-faithful" class="flex justify-between font-retro text-lg mb-1">
-                <span class="text-[#3ED598]">[F] FAVOURITE FAITHFUL</span>
-                <span class="text-[#3ED598]">+5 / +15 EXP</span>
-              </label>
-              <select id="pick-fav-faithful" class="jrpg-select border-[#3ED598]/70"></select>
-            </div>
-
-            <div>
-              <label for="pick-fav-traitor" class="flex justify-between font-retro text-lg mb-1">
-                <span class="text-[#E04F5F]">[T] FAVOURITE TRAITOR</span>
-                <span class="text-[#E04F5F]">+5 / +20 EXP</span>
-              </label>
-              <select id="pick-fav-traitor" class="jrpg-select border-[#E04F5F]/70"></select>
-            </div>
-          </div>
-
-          <button id="submit-turn-btn" type="button" class="jrpg-btn jrpg-btn-gold w-full py-3.5 text-xs">
-            <span class="cursor-blink text-[#080C1F]">▶</span> SUBMIT TURN
-          </button>
-
-          <div id="saved-summary" class="hidden font-retro text-base text-[#3ED598] text-center bg-[#070b1a] border border-[#3ED598]/50 rounded py-2 px-3">
-            <!-- Filled when picks exist for selected episode -->
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= TAB 2: STATUS (LEADERBOARD) ================= -->
-      <div id="tab-status" class="tab-panel hidden space-y-4">
-        <div class="jrpg-win p-4 space-y-3">
-          <div class="flex items-center justify-between border-b-2 border-[#4f5878] pb-2">
-            <h2 class="font-pixel text-xs text-[#F5C542]">=== PARTY STANDINGS ===</h2>
-            <span id="status-ep-label" class="font-retro text-base text-[#B8C0D9]">Ep 2 Active</span>
-          </div>
-
-          <div id="leaderboard-list" class="space-y-2.5">
-            <!-- Rendered dynamically -->
-          </div>
-        </div>
-
-        <!-- Expandable GM Results Panel (Demo) -->
-        <details class="jrpg-win p-3.5">
-          <summary class="font-pixel text-[10px] text-[#F5C542] cursor-pointer list-none flex items-center justify-between">
-            <span><span class="cursor-blink mr-1">▶</span> GM RESULTS PANEL (DEMO)</span>
-            <span class="font-retro text-base text-[#B8C0D9]">Simulate Episode</span>
-          </summary>
-          <div class="mt-3 pt-3 border-t border-[#4f5878] space-y-3">
-            <p class="font-retro text-lg text-[#B8C0D9]">
-              Simulate entering official results for <span id="gm-ep-label" class="text-[#F5C542]">Episode 2</span> to test live EXP recalculation!
-            </p>
-            <div id="gm-ep1-notice" class="hidden font-retro text-base text-[#F5C542] bg-[#101836] border border-[#F5C542]/60 rounded px-2.5 py-1.5">
-              Episode 1 has no elimination outcomes to score. Switch to Episode 2+ to simulate banishments, murders, and recruitments.
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div>
-                <label class="block font-pixel text-[8px] text-[#EAE6D9] mb-1">ACTUAL BANISHED</label>
-                <select id="gm-banish" class="jrpg-select text-base py-1"></select>
-              </div>
-              <div>
-                <label class="block font-pixel text-[8px] text-[#E04F5F] mb-1">ACTUAL MURDERED</label>
-                <select id="gm-murder" class="jrpg-select text-base py-1"></select>
-              </div>
-              <div>
-                <label class="block font-pixel text-[8px] text-[#B8C0D9] mb-1">ACTUAL RECRUITED</label>
-                <select id="gm-recruit" class="jrpg-select text-base py-1"></select>
-              </div>
-            </div>
-            <button id="gm-recalc-btn" type="button" class="jrpg-btn w-full text-[10px]">
-              ▶ RECALCULATE EXP & UPDATE CODEX
-            </button>
-          </div>
-        </details>
-      </div>
-
-      <!-- ================= TAB 3: CODEX (CAST LIST) ================= -->
-      <div id="tab-codex" class="tab-panel hidden space-y-4">
-        <div class="jrpg-win p-4 space-y-3">
-          <div class="flex items-center justify-between border-b-2 border-[#4f5878] pb-2">
-            <h2 class="font-pixel text-xs text-[#F5C542]">CAST CODEX</h2>
-            <span class="font-retro text-base text-[#B8C0D9]">12 Preset Contestants</span>
-          </div>
-          <p class="font-retro text-lg text-[#B8C0D9]">
-            Placeholder cast ready for Episode 1 launch. Swap these names in your Google Sheet once the BBC reveals the line-up.
-          </p>
-          <div id="codex-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            <!-- Rendered dynamically -->
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= TAB 4: RULES ================= -->
-      <div id="tab-rules" class="tab-panel hidden space-y-4">
-        <div class="jrpg-win p-4 space-y-4">
-          <h2 class="font-pixel text-xs text-[#F5C542] border-b-2 border-[#4f5878] pb-2">
-            CHRONICLE RULES
-          </h2>
-
-          <div class="space-y-2">
-            <div class="font-pixel text-[10px] text-[#EAE6D9]">1. EPISODE PICKS</div>
-            <ul class="font-retro text-lg text-[#B8C0D9] space-y-1 pl-4 list-disc">
-              <li><span class="text-[#F5C542]">Banished correctly:</span> +10 EXP</li>
-              <li><span class="text-[#F5C542]">Murdered correctly:</span> +10 EXP (includes No Murder / Shield)</li>
-              <li><span class="text-[#F5C542]">Recruited correctly:</span> +15 EXP (includes No Recruitment)</li>
+        <ul class="rules-list">
+          <li><strong>Episode 1:</strong> No elimination or recruitment guesses—just register your nickname, avatar, and Block 1 favourites.</li>
+          <li><strong>Weekly Episode Picks (Eps 2–12):</strong>
+            <ul>
+              <li>Banished correctly: <strong>+10 EXP</strong></li>
+              <li>Murdered correctly: <strong>+10 EXP</strong></li>
+              <li>Recruited correctly: <strong>+15 EXP</strong></li>
             </ul>
-          </div>
-
-          <div class="space-y-2">
-            <div class="font-pixel text-[10px] text-[#3ED598]">2. 2-EPISODE BLOCK PICKS</div>
-            <p class="font-retro text-lg text-[#B8C0D9]">
-              Every 2 episodes (Eps 1–2, 3–4, 5–6, 7–8, 9–10, 11–12), choose a <strong class="text-[#3ED598]">Favourite Faithful</strong> and a <strong class="text-[#E04F5F]">Favourite Traitor</strong>. Multiple friends may pick the same contestant.
-            </p>
-            <ul class="font-retro text-lg text-[#B8C0D9] space-y-1 pl-4 list-disc">
-              <li><span class="text-[#3ED598]">Fav Faithful:</span> +5 EXP for voting a Traitor out, +15 EXP if they survive the block/final.</li>
-              <li><span class="text-[#E04F5F]">Fav Traitor:</span> +5 EXP per episode they avoid banishment, +20 EXP if they win.</li>
+          </li>
+          <li><strong>2-Episode Block Favourites:</strong> Pick a Favourite Faithful and Favourite Traitor for 2 episodes at a time (1–2, 3–4, 5–6, 7–8, 9–10, 11–12). Multiple players can pick the same contestant.</li>
+          <li><strong>Favourite Bonuses:</strong>
+            <ul>
+              <li>Surviving Faithful / Traitor bonus: <strong>+5 EXP</strong> per episode they stay active.</li>
             </ul>
-          </div>
-
-          <div class="space-y-2">
-            <div class="font-pixel text-[10px] text-[#F5C542]">3. LATE ENTRIES</div>
-            <p class="font-retro text-lg text-[#B8C0D9]">
-              Forgot to submit before broadcast? Late entries are allowed and clearly flagged as <span class="text-[#F5C542]">(LATE)</span> on the leaderboard.
-            </p>
-          </div>
-
-          <div class="bg-[#070b1a] border-2 border-[#4f5878] rounded p-3 space-y-1.5">
-            <div class="font-pixel text-[9px] text-[#F5C542]">GOOGLE SHEETS BACKEND READY</div>
-            <p class="font-retro text-base text-[#B8C0D9]">
-              Right now, picks save to <code class="text-[#3ED598]">localStorage</code> so you can test everything instantly. To go live with friends for free, deploy a Google Sheet with tabs <strong class="text-white">Players</strong>, <strong class="text-white">Picks</strong>, and <strong class="text-white">Cast &amp; Results</strong>, publish a tiny Google Apps Script Web App URL, and replace the save/load functions with <code class="text-[#3ED598]">fetch()</code>.
-            </p>
-          </div>
-        </div>
+          </li>
+          <li><strong>Late Entries:</strong> Allowed—just tick the Late Entry box when submitting after broadcast starts.</li>
+          <li><strong>Privacy:</strong> Nicknames &amp; avatar IDs only—no real emails or passwords.</li>
+        </ul>
       </div>
-
-    </section>
-  </div>
-
-  <!-- BOTTOM JRPG COMMAND NAVIGATION BAR -->
-  <nav id="bottom-nav" class="hidden fixed bottom-0 left-0 right-0 z-40 px-2 pb-2 pt-1">
-    <div class="max-w-2xl mx-auto jrpg-win p-1.5 grid grid-cols-4 gap-1">
-      <button type="button" data-tab="predict" class="nav-tab active">
-        PREDICT
-      </button>
-      <button type="button" data-tab="status" class="nav-tab">
-        STATUS
-      </button>
-      <button type="button" data-tab="codex" class="nav-tab">
-        CODEX
-      </button>
-      <button type="button" data-tab="rules" class="nav-tab">
-        RULES
-      </button>
-    </div>
-  </nav>
-
-  <!-- RETRO JRPG TOAST DIALOGUE -->
-  <div id="toast-box" class="jrpg-win jrpg-win-gold p-3 text-center">
-    <div id="toast-msg" class="font-pixel text-[10px] text-[#F5C542] leading-relaxed">
-      TURN SUBMITTED!
     </div>
   </div>
+
+  <div id="toast" class="toast hidden"></div>
 
   <script>
-    // =========================================================================
-    // 1. DATA: 10 PRESET 8-BIT JRPG AVATARS (INLINE PIXEL SVGs)
-    // =========================================================================
-    const AVATARS = [
-      {
-        id: 'rogue',
-        name: 'Dark Rogue',
-        perk: 'Emerald hood & glowing eyes. Thrives in shadow.',
-        svg: `<svg viewBox="0 0 16 16" class="w-10 h-10 pixel-svg" xmlns="http://www.w3.org/2000/svg">
-          <rect x="4" y="2" width="8" height="3" fill="#1b5e43"/>
-          <rect x="3" y="4" width="10" height="5" fill="#237a57"/>
-          <rect x="4" y="5" width="8" height="4" fill="#0d1321"/>
-          <rect x="5" y="6" width="2" height="2" fill="#f5c542"/>
-          <rect x="9" y="6" width="2" height="2" fill="#f5c542"/>
-          <rect x="3" y="9" width="10" height="5" fill="#1b5e43"/>
-          <rect x="5" y="10" width="6" height="4" fill="#0f3d2b"/>
-          <rect x="11" y="9" width="2" height="4" fill="#b8c0d9"/>
-        </svg>`
-      },
-      {
-        id: 'mage',
-        name: 'Lantern Mage',
-        perk: 'Guides allies through the castle fog.',
-        svg: `<svg viewBox="0 0 16 16" class="w-10 h-10 pixel-svg" xmlns="http://www.w3.org/2000/svg">
-          <rect x="5" y="1" width="6" height="2" fill="#2c3e80"/>
-          <rect x="3" y="3" width="10" height="2" fill="#3a52a3"/>
-          <rect x="5" y="5" width="6" height="4" fill="#f2d5b1"/>
-          <rect x="6" y="6" width="1" height="1" fill="#080c1f"/>
-          <rect x="9" y="6" width="1" height="1" fill="#080c1f"/>
-          <rect x="4" y="9" width="8" height="5" fill="#2c3e80"/>
-          <rect x="12" y="4" width="1" height="10" fill="#8b5a2b"/>
-          <rect x="11" y="2" width="3" height="3" fill="#f5c542"/>
-          <rect x="12" y="3" width="1" height="1" fill="#ffffff"/>
-        </svg>`
-      },
-      {
-        id: 'druid',
-        name: 'Highland Druid',
-        perk: 'Antlers of the glen. Reads subtle tells.',
-        svg: `<svg viewBox="0 0 16 16" class="w-10 h-10 pixel-svg" xmlns="http://www.w3.org/2000/svg">
-          <rect x="2" y="1" width="2" height="3" fill="#d9a441"/>
-          <rect x="12" y="1" width="2" height="3" fill="#d9a441"/>
-          <rect x="3" y="3" width="2" height="2" fill="#d9a441"/>
-          <rect x="11" y="3" width="2" height="2" fill="#d9a441"/>
-          <rect x="5" y="4" width="6" height="4" fill="#3b5e36"/>
-          <rect x="6" y="5" width="4" height="3" fill="#f2d5b1"/>
-          <rect x="7" y="6" width="1" height="1" fill="#080c1f"/>
-          <rect x="9" y="6" width="1" height="1" fill="#080c1f"/>
-          <rect x="4" y="8" width="8" height="6" fill="#2a4a26"/>
-          <rect x="6" y="9" width="4" height="5" fill="#4f7c48"/>
-        </svg>`
-      },
-      {
-        id: 'knight',
-        name: 'Castle Knight',
-        perk: 'Steel helm & halberd. Guards the Round Table.',
-        svg: `<svg viewBox="0 0 16 16" class="w-10 h-10 pixel-svg" xmlns="http://www.w3.org/2000/svg">
-          <rect x="6" y="1" width="4" height="2" fill="#e04f5f"/>
-          <rect x="4" y="3" width="8" height="5" fill="#b8c0d9"/>
-          <rect x="5" y="5" width="6" height="2" fill="#1b2236"/>
-          <rect x="6" y="6" width="1" height="1" fill="#3ed598"/>
-          <rect x="9" y="6" width="1" height="1" fill="#3ed598"/>
-          <rect x="3" y="8" width="10" height="6" fill="#828da8"/>
-          <rect x="5" y="9" width="6" height="4" fill="#b8c0d9"/>
-          <rect x="13" y="3" width="1" height="11" fill="#8b5a2b"/>
-          <rect x="12" y="2" width="3" height="2" fill="#eae6d9"/>
-        </svg>`
-      },
-      {
-        id: 'detective',
-        name: 'Guild Detective',
-        perk: 'Magnifying glass drawn. Spots every slip-up.',
-        svg: `<svg viewBox="0 0 16 16" class="w-10 h-10 pixel-svg" xmlns="http://www.w3.org/2000/svg">
-          <rect x="4" y="2" width="8" height="2" fill="#6b4e31"/>
-          <rect x="3" y="4" width="10" height="1" fill="#4a341e"/>
-          <rect x="5" y="5" width="6" height="4" fill="#f2d5b1"/>
-          <rect x="6" y="6" width="1" height="1" fill="#080c1f"/>
-          <rect x="9" y="6" width="1" height="1" fill="#080c1f"/>
-          <rect x="4" y="9" width="8" height="5" fill="#a88b63"/>
-          <rect x="11" y="7" width="3" height="3" fill="#4fa89b"/>
-          <rect x="12" y="8" width="1" height="1" fill="#ffffff"/>
-          <rect x="11" y="10" width="1" height="3" fill="#4a341e"/>
-        </svg>`
-      },
-      {
-        id: 'owl',
-        name: 'Arcane Owl',
-        perk: 'Watches silently from the turret rafters.',
-        svg: `<svg viewBox="0 0 16 16" class="w-10 h-10 pixel-svg" xmlns="http://www.w3.org/2000/svg">
-          <rect x="3" y="2" width="2" height="2" fill="#8c6239"/>
-          <rect x="11" y="2" width="2" height="2" fill="#8c6239"/>
-          <rect x="4" y="3" width="8" height="9" fill="#a67c52"/>
-          <rect x="5" y="5" width="2" height="2" fill="#f5c542"/>
-          <rect x="9" y="5" width="2" height="2" fill="#f5c542"/>
-          <rect x="6" y="6" width="1" height="1" fill="#080c1f"/>
-          <rect x="10" y="6" width="1" height="1" fill="#080c1f"/>
-          <rect x="7" y="7" width="2" height="2" fill="#d9a441"/>
-          <rect x="5" y="9" width="6" height="3" fill="#eae6d9"/>
-          <rect x="5" y="12" width="2" height="2" fill="#d9a441"/>
-          <rect x="9" y="12" width="2" height="2" fill="#d9a441"/>
-        </svg>`
-      },
-      {
-        id: 'paladin',
-        name: 'Paladin',
-        perk: 'Bears the golden Immunity Shield.',
-        svg: `<svg viewBox="0 0 16 16" class="w-10 h-10 pixel-svg" xmlns="http://www.w3.org/2000/svg">
-          <rect x="5" y="2" width="6" height="2" fill="#f5c542"/>
-          <rect x="4" y="4" width="8" height="4" fill="#f2d5b1"/>
-          <rect x="5" y="5" width="1" height="1" fill="#080c1f"/>
-          <rect x="10" y="5" width="1" height="1" fill="#080c1f"/>
-          <rect x="3" y="8" width="6" height="6" fill="#eae6d9"/>
-          <rect x="9" y="7" width="5" height="6" fill="#f5c542"/>
-          <rect x="10" y="8" width="3" height="4" fill="#b3801e"/>
-          <rect x="11" y="9" width="1" height="2" fill="#ffffff"/>
-        </svg>`
-      },
-      {
-        id: 'spirit',
-        name: 'Candle Spirit',
-        perk: 'Floating wisp carrying a warning flame.',
-        svg: `<svg viewBox="0 0 16 16" class="w-10 h-10 pixel-svg" xmlns="http://www.w3.org/2000/svg">
-          <rect x="5" y="3" width="6" height="8" fill="#eae6d9"/>
-          <rect x="4" y="5" width="8" height="6" fill="#ffffff"/>
-          <rect x="4" y="11" width="2" height="2" fill="#b8c0d9"/>
-          <rect x="7" y="11" width="2" height="2" fill="#b8c0d9"/>
-          <rect x="10" y="11" width="2" height="2" fill="#b8c0d9"/>
-          <rect x="6" y="6" width="1" height="2" fill="#080c1f"/>
-          <rect x="9" y="6" width="1" height="2" fill="#080c1f"/>
-          <rect x="12" y="5" width="2" height="4" fill="#f2d5b1"/>
-          <rect x="12" y="3" width="2" height="2" fill="#f5c542"/>
-        </svg>`
-      },
-      {
-        id: 'raven',
-        name: 'Shadow Raven',
-        perk: 'Messenger of the Conclave. Swift & cunning.',
-        svg: `<svg viewBox="0 0 16 16" class="w-10 h-10 pixel-svg" xmlns="http://www.w3.org/2000/svg">
-          <rect x="5" y="3" width="6" height="5" fill="#1e2433"/>
-          <rect x="3" y="5" width="2" height="2" fill="#b8c0d9"/>
-          <rect x="6" y="4" width="1" height="1" fill="#e04f5f"/>
-          <rect x="4" y="8" width="8" height="2" fill="#e04f5f"/>
-          <rect x="5" y="10" width="6" height="4" fill="#121722"/>
-          <rect x="11" y="9" width="2" height="4" fill="#1e2433"/>
-          <rect x="6" y="14" width="2" height="1" fill="#f5c542"/>
-          <rect x="9" y="14" width="2" height="1" fill="#f5c542"/>
-        </svg>`
-      },
-      {
-        id: 'master',
-        name: 'Grand Master',
-        perk: 'Top hat, monocle & gavel. Commands the room.',
-        svg: `<svg viewBox="0 0 16 16" class="w-10 h-10 pixel-svg" xmlns="http://www.w3.org/2000/svg">
-          <rect x="5" y="1" width="6" height="3" fill="#1a1a2e"/>
-          <rect x="3" y="4" width="10" height="1" fill="#e04f5f"/>
-          <rect x="5" y="5" width="6" height="4" fill="#f2d5b1"/>
-          <rect x="6" y="6" width="1" height="1" fill="#080c1f"/>
-          <rect x="8" y="5" width="3" height="3" fill="#f5c542"/>
-          <rect x="9" y="6" width="1" height="1" fill="#080c1f"/>
-          <rect x="4" y="9" width="8" height="5" fill="#2b2d42"/>
-          <rect x="6" y="9" width="4" height="2" fill="#eae6d9"/>
-          <rect x="12" y="8" width="3" height="2" fill="#8b5a2b"/>
-          <rect x="13" y="10" width="1" height="4" fill="#4a341e"/>
-        </svg>`
-      }
-    ];
+    // =========================================================
+    // 1. GOOGLE SHEETS BACKEND CONFIG
+    // Paste your deployed Apps Script /exec URL below.
+    // Keep USE_SHEETS_BACKEND: false until you test your URL,
+    // then flip it to true for live multiplayer sync!
+    // =========================================================
+    const BACKEND_CONFIG = {
+      USE_SHEETS_BACKEND: false,
+      WEB_APP_URL: 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE',
+      REQUEST_TIMEOUT_MS: 8000
+    };
 
-    // =========================================================================
-    // 2. DATA: PRESET CAST LIST & DEMO FRIENDS
-    // =========================================================================
-    const DEFAULT_CAST = [
-      { id: 'arthur', name: 'Arthur', status: 'Alive', role: 'Unknown', grit: 72 },
-      { id: 'beatrice', name: 'Beatrice', status: 'Alive', role: 'Unknown', grit: 84 },
-      { id: 'callum', name: 'Callum', status: 'Alive', role: 'Unknown', grit: 65 },
-      { id: 'diana', name: 'Diana', status: 'Alive', role: 'Unknown', grit: 79 },
-      { id: 'edward', name: 'Edward', status: 'Alive', role: 'Unknown', grit: 60 },
-      { id: 'fiona', name: 'Fiona', status: 'Alive', role: 'Unknown', grit: 88 },
-      { id: 'graham', name: 'Graham', status: 'Alive', role: 'Unknown', grit: 54 },
-      { id: 'hannah', name: 'Hannah', status: 'Alive', role: 'Unknown', grit: 76 },
-      { id: 'isaac', name: 'Isaac', status: 'Alive', role: 'Unknown', grit: 69 },
-      { id: 'julia', name: 'Julia', status: 'Alive', role: 'Unknown', grit: 82 },
-      { id: 'kevin', name: 'Kevin', status: 'Alive', role: 'Unknown', grit: 58 },
-      { id: 'laura', name: 'Laura', status: 'Alive', role: 'Unknown', grit: 91 }
-    ];
-
-    const DEMO_FRIENDS = [
-      {
-        name: 'Heather',
-        avatarId: 'paladin',
-        exp: 60,
-        lastDelta: '+10',
-        isLate: false,
-        favFaithful: 'Beatrice',
-        favTraitor: 'Edward'
-      },
-      {
-        name: 'Kieran',
-        avatarId: 'rogue',
-        exp: 45,
-        lastDelta: '+5',
-        isLate: false,
-        favFaithful: 'Arthur',
-        favTraitor: 'Fiona'
-      },
-      {
-        name: 'Hugh',
-        avatarId: 'knight',
-        exp: 40,
-        lastDelta: 'LATE',
-        isLate: true,
-        favFaithful: 'Diana',
-        favTraitor: 'Edward'
-      },
-      {
-        name: 'Maya',
-        avatarId: 'owl',
-        exp: 55,
-        lastDelta: '+15',
-        isLate: false,
-        favFaithful: 'Laura',
-        favTraitor: 'Graham'
-      },
-      {
-        name: 'Senan',
-        avatarId: 'detective',
-        exp: 35,
-        lastDelta: '+10',
-        isLate: false,
-        favFaithful: 'Callum',
-        favTraitor: 'Isaac'
-      }
-    ];
-
-    // =========================================================================
-    // 3. STATE & STORAGE (Simulates Google Sheets Backend)
-    // =========================================================================
-    const STORAGE_KEY = 'traitors_uk_jrpg_v2';
+    const STORAGE_KEY = 'traitors_jrpg_state_v2';
+    const PLAYER_ID_KEY = 'traitors_jrpg_player_id';
     const TOTAL_EPISODES = 12;
 
-    let state = {
-      profile: { name: '', avatarId: 'mage', exp: 50, lastDelta: '+0' },
-      currentEpisode: 1,
-      cast: JSON.parse(JSON.stringify(DEFAULT_CAST)),
-      // episodePicks[ep] = { banish, murder, recruit, isLate }
-      episodePicks: {},
-      // blockPicks[blockNum] = { favFaithful, favTraitor }
-      blockPicks: {
-        1: { favFaithful: 'Beatrice', favTraitor: 'Fiona' }
-      },
-      // friends list
-      friends: JSON.parse(JSON.stringify(DEMO_FRIENDS))
-    };
+    // 10 Bespoke Inline Pixel-Art SVG Avatars
+    const AVATARS = [
+      { id: 1, name: 'Dark Rogue', perk: 'Watches the shadows at the Round Table.', svg: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="2" width="8" height="3" fill="#1b4d3e"/><rect x="3" y="5" width="10" height="5" fill="#12352b"/><rect x="5" y="6" width="2" height="2" fill="#f5c542"/><rect x="9" y="6" width="2" height="2" fill="#f5c542"/><rect x="3" y="10" width="10" height="5" fill="#1b4d3e"/><rect x="6" y="10" width="4" height="5" fill="#0d261e"/></svg>' },
+      { id: 2, name: 'Lantern Mage', perk: 'Guides allies through the castle fog.', svg: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="2" width="6" height="3" fill="#2c3e91"/><rect x="4" y="5" width="8" height="4" fill="#e8c39e"/><rect x="5" y="6" width="1" height="1" fill="#111"/><rect x="9" y="6" width="1" height="1" fill="#111"/><rect x="3" y="9" width="8" height="6" fill="#2c3e91"/><rect x="12" y="4" width="2" height="10" fill="#8c5a2b"/><rect x="11" y="3" width="4" height="3" fill="#f5c542"/></svg>' },
+      { id: 3, name: 'Highland Druid', perk: 'Reads the forest winds and tells.', svg: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="1" width="2" height="3" fill="#d4b483"/><rect x="11" y="1" width="2" height="3" fill="#d4b483"/><rect x="5" y="3" width="6" height="2" fill="#5e4327"/><rect x="5" y="5" width="6" height="4" fill="#e8c39e"/><rect x="6" y="6" width="1" height="1" fill="#111"/><rect x="9" y="6" width="1" height="1" fill="#111"/><rect x="3" y="9" width="10" height="6" fill="#3b6e4c"/><rect x="7" y="9" width="2" height="6" fill="#244730"/></svg>' },
+      { id: 4, name: 'Castle Knight', perk: 'Stands firm when accusations fly.', svg: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="2" fill="#e04f5f"/><rect x="4" y="3" width="8" height="5" fill="#9aa7bd"/><rect x="5" y="5" width="6" height="2" fill="#1c2233"/><rect x="3" y="8" width="10" height="7" fill="#6f7c9e"/><rect x="5" y="9" width="6" height="5" fill="#b8c2db"/><rect x="13" y="3" width="1" height="11" fill="#d8e0ef"/></svg>' },
+      { id: 5, name: 'Guild Detective', perk: 'Spots slips in every alibi.', svg: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="2" width="8" height="2" fill="#5e4b3c"/><rect x="3" y="4" width="10" height="1" fill="#3d3026"/><rect x="5" y="5" width="6" height="4" fill="#e8c39e"/><rect x="6" y="6" width="1" height="1" fill="#111"/><rect x="9" y="6" width="1" height="1" fill="#111"/><rect x="3" y="9" width="8" height="6" fill="#7d634b"/><rect x="11" y="7" width="3" height="3" fill="#8fd3ff"/><rect x="12" y="10" width="1" height="4" fill="#4d3826"/></svg>' },
+      { id: 6, name: 'Arcane Owl', perk: 'Observes silently from the rafters.', svg: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="3" width="8" height="10" fill="#7c6354"/><rect x="5" y="5" width="2" height="2" fill="#f5c542"/><rect x="9" y="5" width="2" height="2" fill="#f5c542"/><rect x="7" y="7" width="2" height="2" fill="#d48a28"/><rect x="5" y="9" width="6" height="4" fill="#c9b6a3"/><rect x="4" y="13" width="3" height="2" fill="#d48a28"/><rect x="9" y="13" width="3" height="2" fill="#d48a28"/></svg>' },
+      { id: 7, name: 'Paladin', perk: 'Protects the golden Immunity Shield.', svg: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="2" width="6" height="3" fill="#f5c542"/><rect x="5" y="5" width="6" height="4" fill="#e8c39e"/><rect x="6" y="6" width="1" height="1" fill="#111"/><rect x="9" y="6" width="1" height="1" fill="#111"/><rect x="3" y="9" width="7" height="6" fill="#dbe3f4"/><rect x="10" y="7" width="4" height="6" fill="#f5c542"/><rect x="11" y="8" width="2" height="4" fill="#9c7212"/></svg>' },
+      { id: 8, name: 'Candle Spirit', perk: 'Flickers back when least expected.', svg: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="3" width="6" height="9" fill="#eae6d9"/><rect x="4" y="5" width="8" height="7" fill="#eae6d9"/><rect x="4" y="12" width="2" height="2" fill="#eae6d9"/><rect x="7" y="12" width="2" height="2" fill="#eae6d9"/><rect x="10" y="12" width="2" height="2" fill="#eae6d9"/><rect x="6" y="6" width="1" height="2" fill="#111"/><rect x="9" y="6" width="1" height="2" fill="#111"/><rect x="12" y="2" width="2" height="2" fill="#f5c542"/></svg>' },
+      { id: 9, name: 'Shadow Raven', perk: 'Whispers rumours between breakfast and night.', svg: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="3" width="6" height="4" fill="#1e2230"/><rect x="3" y="5" width="2" height="2" fill="#f5c542"/><rect x="6" y="4" width="1" height="1" fill="#ffffff"/><rect x="4" y="7" width="8" height="2" fill="#e04f5f"/><rect x="4" y="9" width="8" height="5" fill="#1e2230"/><rect x="5" y="14" width="2" height="1" fill="#f5c542"/><rect x="9" y="14" width="2" height="1" fill="#f5c542"/></svg>' },
+      { id: 10, name: 'Grand Master', perk: 'Holds the gavel over every vote.', svg: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="1" width="6" height="3" fill="#1a1f2e"/><rect x="3" y="4" width="10" height="1" fill="#f5c542"/><rect x="5" y="5" width="6" height="4" fill="#e8c39e"/><rect x="9" y="6" width="2" height="2" fill="#8fd3ff"/><rect x="4" y="9" width="8" height="6" fill="#2b2640"/><rect x="7" y="9" width="2" height="3" fill="#eae6d9"/></svg>' }
+    ];
+
+    const DEFAULT_CAST = [
+      { contestant_id: 'c1', name: 'Contestant 01', role: 'Unknown', status: 'Active', exit_episode: '' },
+      { contestant_id: 'c2', name: 'Contestant 02', role: 'Unknown', status: 'Active', exit_episode: '' },
+      { contestant_id: 'c3', name: 'Contestant 03', role: 'Unknown', status: 'Active', exit_episode: '' },
+      { contestant_id: 'c4', name: 'Contestant 04', role: 'Unknown', status: 'Active', exit_episode: '' },
+      { contestant_id: 'c5', name: 'Contestant 05', role: 'Unknown', status: 'Active', exit_episode: '' },
+      { contestant_id: 'c6', name: 'Contestant 06', role: 'Unknown', status: 'Active', exit_episode: '' },
+      { contestant_id: 'c7', name: 'Contestant 07', role: 'Unknown', status: 'Active', exit_episode: '' },
+      { contestant_id: 'c8', name: 'Contestant 08', role: 'Unknown', status: 'Active', exit_episode: '' },
+      { contestant_id: 'c9', name: 'Contestant 09', role: 'Unknown', status: 'Active', exit_episode: '' },
+      { contestant_id: 'c10', name: 'Contestant 10', role: 'Unknown', status: 'Active', exit_episode: '' },
+      { contestant_id: 'c11', name: 'Contestant 11', role: 'Unknown', status: 'Active', exit_episode: '' },
+      { contestant_id: 'c12', name: 'Contestant 12', role: 'Unknown', status: 'Active', exit_episode: '' }
+    ];
+
+    function getDefaultState() {
+      return {
+        currentPlayer: {
+          player_id: getOrCreatePlayerId(),
+          nickname: '',
+          avatar_id: 1
+        },
+        entered: false,
+        currentEpisode: 1,
+        players: [],
+        cast: DEFAULT_CAST.map(c => ({ ...c })),
+        picks: [],
+        results: []
+      };
+    }
+
+    function getOrCreatePlayerId() {
+      try {
+        let id = localStorage.getItem(PLAYER_ID_KEY);
+        if (!id) {
+          id = 'p_' + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem(PLAYER_ID_KEY, id);
+        }
+        return id;
+      } catch (e) {
+        return 'p_local_guest';
+      }
+    }
+
+    function getBlockInfo(episode) {
+      const ep = Number(episode) || 1;
+      const blockNum = Math.ceil(ep / 2);
+      const startEp = (blockNum - 1) * 2 + 1;
+      const endEp = Math.min(startEp + 1, TOTAL_EPISODES);
+      return {
+        blockId: `B${blockNum}`,
+        blockNum,
+        startEp,
+        endEp,
+        label: startEp === endEp ? `Block ${blockNum} (Ep ${startEp})` : `Block ${blockNum} (Eps ${startEp}–${endEp})`
+      };
+    }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('traitors_uk_jrpg_v1');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            state = {
-              ...state,
-              ...parsed,
-              profile: {
-                ...state.profile,
-                ...(parsed.profile && typeof parsed.profile === 'object' ? parsed.profile : {})
-              },
-              cast: Array.isArray(parsed.cast) && parsed.cast.length ? parsed.cast : state.cast,
-              episodePicks: parsed.episodePicks && typeof parsed.episodePicks === 'object' ? parsed.episodePicks : state.episodePicks,
-              blockPicks: parsed.blockPicks && typeof parsed.blockPicks === 'object' ? parsed.blockPicks : state.blockPicks,
-              friends: Array.isArray(parsed.friends) && parsed.friends.length ? parsed.friends : state.friends
-            };
-          }
-        }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          currentPlayer: {
+            ...getDefaultState().currentPlayer,
+            ...(parsed.currentPlayer || {})
+          },
+          cast: Array.isArray(parsed.cast) && parsed.cast.length ? parsed.cast : DEFAULT_CAST.map(c => ({ ...c })),
+          players: Array.isArray(parsed.players) ? parsed.players : [],
+          picks: Array.isArray(parsed.picks) ? parsed.picks : [],
+          results: Array.isArray(parsed.results) ? parsed.results : []
+        };
       } catch (e) {
-        console.warn('Could not load saved state:', e);
-      }
-      if (!AVATARS.some(a => a.id === state.profile.avatarId)) {
-        state.profile.avatarId = 'mage';
-      }
-      if (typeof state.profile.exp !== 'number' || Number.isNaN(state.profile.exp)) {
-        state.profile.exp = 50;
+        return getDefaultState();
       }
     }
 
@@ -926,442 +710,536 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        console.warn('Could not save state:', e);
+        // Ignore storage errors in private mode
       }
     }
 
-    function getAvatar(id) {
-      return AVATARS.find(a => a.id === id) || AVATARS[1];
-    }
+    let state = loadState();
 
-    function getBlockForEpisode(ep, totalEpisodes = TOTAL_EPISODES) {
-      const safeEp = Math.max(1, Number(ep) || 1);
-      const block = Math.ceil(safeEp / 2);
-      const start = (block - 1) * 2 + 1;
-      const end = Math.min(block * 2, totalEpisodes);
-      return { block, start, end };
-    }
+    // =========================================================
+    // 2. GOOGLE SHEETS SYNC HELPERS (GET + POST)
+    // =========================================================
+    async function fetchBackendState() {
+      if (!BACKEND_CONFIG.USE_SHEETS_BACKEND || !BACKEND_CONFIG.WEB_APP_URL || BACKEND_CONFIG.WEB_APP_URL.includes('PASTE_YOUR_')) {
+        return null;
+      }
 
-    function isEpisode1(ep) {
-      return Number(ep) === 1;
-    }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), BACKEND_CONFIG.REQUEST_TIMEOUT_MS);
 
-    function showToast(message) {
-      const box = document.getElementById('toast-box');
-      const msg = document.getElementById('toast-msg');
-      msg.textContent = message;
-      box.classList.add('show');
-      setTimeout(() => box.classList.remove('show'), 2600);
-    }
-
-    // =========================================================================
-    // 4. RENDER: ENTRY SCREEN (10 AVATAR GRID)
-    // =========================================================================
-    function renderAvatarGrid() {
-      const grid = document.getElementById('avatar-grid');
-      grid.innerHTML = '';
-      AVATARS.forEach(avatar => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `avatar-slot ${state.profile.avatarId === avatar.id ? 'selected' : ''}`;
-        btn.innerHTML = avatar.svg;
-        btn.title = avatar.name;
-        btn.addEventListener('click', () => {
-          state.profile.avatarId = avatar.id;
-          renderAvatarGrid();
-          updateSelectedClassPreview();
+      try {
+        const res = await fetch(BACKEND_CONFIG.WEB_APP_URL, {
+          method: 'GET',
+          signal: controller.signal
         });
-        grid.appendChild(btn);
-      });
-      updateSelectedClassPreview();
-    }
-
-    function updateSelectedClassPreview() {
-      const avatar = getAvatar(state.profile.avatarId);
-      document.getElementById('selected-avatar-preview').innerHTML = avatar.svg;
-      document.getElementById('selected-class-name').textContent = avatar.name.toUpperCase();
-      document.getElementById('selected-class-perk').textContent = avatar.perk;
-    }
-
-    // =========================================================================
-    // 5. RENDER: PREDICT TAB (DROPDOWNS & 3-EPISODE BLOCK)
-    // =========================================================================
-    function populateSelect(el, options, selectedValue) {
-      el.innerHTML = '';
-      options.forEach(opt => {
-        const o = document.createElement('option');
-        o.value = opt.value;
-        o.textContent = opt.label;
-        if (opt.value === selectedValue) o.selected = true;
-        el.appendChild(o);
-      });
-    }
-
-    function initEpisodeSelector() {
-      const epSel = document.getElementById('episode-select');
-      const opts = [];
-      for (let i = 1; i <= TOTAL_EPISODES; i++) {
-        opts.push({ value: String(i), label: i === 1 ? 'Episode 1 (No Eliminations)' : `Episode ${i}` });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Backend returned ok:false');
+        return data;
+      } finally {
+        clearTimeout(timer);
       }
-      populateSelect(epSel, opts, String(state.currentEpisode));
-      epSel.addEventListener('change', () => {
-        state.currentEpisode = Number(epSel.value);
-        saveState();
-        renderPredictTab();
-        renderStatusTab();
+    }
+
+    async function postBackendAction(payload) {
+      if (!BACKEND_CONFIG.USE_SHEETS_BACKEND || !BACKEND_CONFIG.WEB_APP_URL || BACKEND_CONFIG.WEB_APP_URL.includes('PASTE_YOUR_')) {
+        return { ok: true, mode: 'local-only' };
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), BACKEND_CONFIG.REQUEST_TIMEOUT_MS);
+
+      try {
+        const res = await fetch(BACKEND_CONFIG.WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function mergeRemoteState(data) {
+      if (!data) return;
+      if (Array.isArray(data.Players)) state.players = data.Players;
+      if (Array.isArray(data.Cast) && data.Cast.length > 0) state.cast = data.Cast;
+      if (Array.isArray(data.Picks)) state.picks = data.Picks;
+      if (Array.isArray(data.Results)) state.results = data.Results;
+      saveState();
+    }
+
+    function updateSyncBadge(text, colorVar) {
+      const badge = document.getElementById('syncBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.style.color = colorVar || 'var(--gold)';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // =========================================================
+    // 3. UI RENDERING
+    // =========================================================
+    function renderAvatarGrid() {
+      const grid = document.getElementById('avatarGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      AVATARS.forEach(av => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'avatar-card' + (state.currentPlayer.avatar_id === av.id ? ' selected' : '');
+        card.innerHTML = `${av.svg}<span class="avatar-num">${String(av.id).padStart(2, '0')}</span>`;
+        card.addEventListener('click', () => {
+          state.currentPlayer.avatar_id = av.id;
+          saveState();
+          renderAvatarGrid();
+          updateSelectedClassBox();
+        });
+        grid.appendChild(card);
       });
+      updateSelectedClassBox();
+    }
+
+    function updateSelectedClassBox() {
+      const av = AVATARS.find(a => a.id === Number(state.currentPlayer.avatar_id)) || AVATARS[0];
+      const title = document.getElementById('selectedClassTitle');
+      const perk = document.getElementById('selectedClassPerk');
+      if (title) title.textContent = `CLASS: ${av.name.toUpperCase()}`;
+      if (perk) perk.textContent = av.perk;
+    }
+
+    function populateCastSelect(selectEl, placeholder, includeNoneLabel) {
+      if (!selectEl) return;
+      const currentVal = selectEl.value;
+      selectEl.innerHTML = '';
+
+      const def = document.createElement('option');
+      def.value = '';
+      def.textContent = placeholder;
+      selectEl.appendChild(def);
+
+      if (includeNoneLabel) {
+        const noneOpt = document.createElement('option');
+        noneOpt.value = 'NONE';
+        noneOpt.textContent = includeNoneLabel;
+        selectEl.appendChild(noneOpt);
+      }
+
+      state.cast.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.name;
+        const deadTag = c.status && c.status !== 'Active' ? ` (${c.status})` : '';
+        opt.textContent = `${c.name}${deadTag}`;
+        selectEl.appendChild(opt);
+      });
+
+      if (currentVal) selectEl.value = currentVal;
+    }
+
+    function initEpisodeSelectors() {
+      const epSel = document.getElementById('episodeSelect');
+      const gmSel = document.getElementById('gmEpisodeSelect');
+      [epSel, gmSel].forEach(sel => {
+        if (!sel) return;
+        sel.innerHTML = '';
+        for (let i = 1; i <= TOTAL_EPISODES; i++) {
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = `Episode ${i}`;
+          sel.appendChild(opt);
+        }
+      });
+      if (epSel) epSel.value = String(state.currentEpisode || 1);
+      if (gmSel) gmSel.value = String(state.currentEpisode || 1);
     }
 
     function renderPredictTab() {
-      const ep = state.currentEpisode;
-      const ep1 = isEpisode1(ep);
-      const { block, start, end } = getBlockForEpisode(ep);
-      const castOpts = state.cast.map(c => ({ value: c.name, label: `${c.name}${c.status !== 'Alive' ? ` [${c.status.toUpperCase()}]` : ''}` }));
+      const ep = Number(state.currentEpisode || 1);
+      const block = getBlockInfo(ep);
+      const isEp1 = ep === 1;
 
-      document.getElementById('narrator-icon').innerHTML = getAvatar('owl').svg;
-      document.getElementById('narrator-text').textContent = ep1
-        ? `"Welcome to Ardross Castle! Episode 1 has no banishments or murders — lock in your Block 1 (Eps 1–2) favourites!"`
-        : `"Night falls on Ardross Castle... Choose your predictions for Episode ${ep}!"`;
+      const title = document.getElementById('predictTitle');
+      const blockLabel = document.getElementById('blockLabel');
+      const blockHeader = document.getElementById('blockHeader');
+      const ep1Notice = document.getElementById('ep1Notice');
 
-      const blockRangeText = start === end ? `EP ${start}` : `EPS ${start}–${end}`;
-      document.getElementById('block-badge').textContent = `BLOCK ${block}: ${blockRangeText}`;
-      document.getElementById('block-lock-label').textContent =
-        start === end ? `Selected for Block ${block} (Ep ${start})` : `Selected for Block ${block} (Eps ${start}–${end})`;
+      if (title) title.textContent = `EPISODE ${ep}`;
+      if (blockLabel) blockLabel.textContent = block.label;
+      if (blockHeader) blockHeader.textContent = `2-EPISODE BLOCK PICKS (${block.label.toUpperCase()})`;
+      if (ep1Notice) ep1Notice.classList.toggle('hidden', !isEp1);
 
-      const existing = state.episodePicks[ep] || {};
-      const blockExisting = state.blockPicks[block] || { favFaithful: 'Beatrice', favTraitor: 'Fiona' };
+      const banishedEl = document.getElementById('banishedSelect');
+      const murderedEl = document.getElementById('murderedSelect');
+      const recruitedEl = document.getElementById('recruitedSelect');
+      const favFEl = document.getElementById('favFaithfulSelect');
+      const favTEl = document.getElementById('favTraitorSelect');
+      const lateEl = document.getElementById('lateEntryCheck');
 
-      const commandsBox = document.getElementById('episode-commands-box');
-      const ep1Notice = document.getElementById('ep1-commands-notice');
-      const banishSel = document.getElementById('pick-banish');
-      const murderSel = document.getElementById('pick-murder');
-      const recruitSel = document.getElementById('pick-recruit');
+      populateCastSelect(banishedEl, isEp1 ? 'No Banishment in Ep 1' : 'Select player...', isEp1 ? null : 'No Banishment');
+      populateCastSelect(murderedEl, isEp1 ? 'No Murder in Ep 1' : 'Select player...', isEp1 ? null : 'No Murder');
+      populateCastSelect(recruitedEl, isEp1 ? 'No Recruitment in Ep 1' : 'Select player...', isEp1 ? null : 'No Recruitment');
+      populateCastSelect(favFEl, 'Select Favourite Faithful...', null);
+      populateCastSelect(favTEl, 'Select Favourite Traitor...', null);
 
-      commandsBox.classList.toggle('hidden', ep1);
-      ep1Notice.classList.toggle('hidden', !ep1);
-      banishSel.disabled = ep1;
-      murderSel.disabled = ep1;
-      recruitSel.disabled = ep1;
+      [banishedEl, murderedEl, recruitedEl].forEach(el => {
+        if (!el) return;
+        el.disabled = isEp1;
+        if (isEp1) el.value = '';
+      });
 
-      populateSelect(
-        banishSel,
-        [{ value: '', label: ep1 ? 'N/A on Episode 1' : '-- Select Contestant --' }, ...castOpts],
-        ep1 ? '' : (existing.banish || '')
-      );
-      populateSelect(
-        murderSel,
-        [{ value: 'No Murder / Shield Saved', label: ep1 ? 'N/A on Episode 1' : 'No Murder / Shield Saved' }, ...castOpts],
-        ep1 ? 'No Murder / Shield Saved' : (existing.murder || 'No Murder / Shield Saved')
-      );
-      populateSelect(
-        recruitSel,
-        [{ value: 'No Recruitment', label: ep1 ? 'N/A on Episode 1' : 'No Recruitment' }, ...castOpts],
-        ep1 ? 'No Recruitment' : (existing.recruit || 'No Recruitment')
-      );
-      populateSelect(
-        document.getElementById('pick-fav-faithful'),
-        castOpts,
-        blockExisting.favFaithful
-      );
-      populateSelect(
-        document.getElementById('pick-fav-traitor'),
-        castOpts,
-        blockExisting.favTraitor
-      );
+      const pid = state.currentPlayer.player_id;
+      const existing = state.picks.find(p => Number(p.episode) === ep && String(p.player_id) === String(pid));
+      const existingBlock = state.picks.find(p => String(p.block_id) === block.blockId && String(p.player_id) === String(pid) && (p.fav_faithful || p.fav_traitor));
 
-      document.getElementById('late-entry-toggle').checked = Boolean(existing.isLate);
-
-      const summary = document.getElementById('saved-summary');
-      if (state.episodePicks[ep]) {
-        summary.classList.remove('hidden');
-        summary.textContent = ep1
-          ? `Saved Ep 1${existing.isLate ? ' (LATE)' : ''}: Block ${block} (${blockRangeText}) Favourites locked`
-          : `Saved Ep ${ep}${existing.isLate ? ' (LATE)' : ''}: Banish ${existing.banish || '—'} • Murder ${existing.murder} • Recruit ${existing.recruit}`;
-      } else {
-        summary.classList.add('hidden');
+      if (existing) {
+        if (!isEp1) {
+          banishedEl.value = existing.banished_pick || '';
+          murderedEl.value = existing.murdered_pick || '';
+          recruitedEl.value = existing.recruited_pick || '';
+        }
+        if (lateEl) lateEl.checked = String(existing.is_late).toUpperCase() === 'TRUE' || existing.is_late === true;
+      } else if (lateEl) {
+        lateEl.checked = false;
       }
 
-      // Also sync GM dropdowns & Episode 1 lock
-      document.getElementById('gm-ep-label').textContent = `Episode ${ep}`;
-      document.getElementById('gm-ep1-notice').classList.toggle('hidden', !ep1);
-      const gmBanish = document.getElementById('gm-banish');
-      const gmMurder = document.getElementById('gm-murder');
-      const gmRecruit = document.getElementById('gm-recruit');
-      const gmRecalcBtn = document.getElementById('gm-recalc-btn');
-
-      gmBanish.disabled = ep1;
-      gmMurder.disabled = ep1;
-      gmRecruit.disabled = ep1;
-      gmRecalcBtn.disabled = ep1;
-      gmRecalcBtn.classList.toggle('opacity-50', ep1);
-      gmRecalcBtn.classList.toggle('cursor-not-allowed', ep1);
-
-      populateSelect(gmBanish, [{ value: '', label: ep1 ? 'N/A (Ep 1)' : '-- None --' }, ...castOpts], '');
-      populateSelect(gmMurder, [{ value: 'No Murder / Shield Saved', label: ep1 ? 'N/A (Ep 1)' : 'No Murder / Shield Saved' }, ...castOpts], 'No Murder / Shield Saved');
-      populateSelect(gmRecruit, [{ value: 'No Recruitment', label: ep1 ? 'N/A (Ep 1)' : 'No Recruitment' }, ...castOpts], 'No Recruitment');
+      if (existingBlock) {
+        favFEl.value = existingBlock.fav_faithful || '';
+        favTEl.value = existingBlock.fav_traitor || '';
+      } else {
+        favFEl.value = '';
+        favTEl.value = '';
+      }
     }
 
-    // =========================================================================
-    // 6. RENDER: STATUS TAB (PARTY LEADERBOARD)
-    // =========================================================================
-    function renderStatusTab() {
-      const ep = state.currentEpisode;
-      const { block } = getBlockForEpisode(ep);
-      const blockPick = state.blockPicks[block] || { favFaithful: 'Beatrice', favTraitor: 'Fiona' };
-      const epPick = state.episodePicks[ep];
+    function calculateScore(playerId) {
+      let score = 0;
+      const playerPicks = state.picks.filter(p => String(p.player_id) === String(playerId));
 
-      document.getElementById('status-ep-label').textContent = `Ep ${ep} • Block ${block}`;
+      state.results.forEach(res => {
+        const ep = Number(res.episode);
+        const pick = playerPicks.find(p => Number(p.episode) === ep);
+        if (!pick) return;
 
-      const combined = [
-        {
-          name: `${state.profile.name} (YOU)`,
-          avatarId: state.profile.avatarId,
-          exp: state.profile.exp,
-          lastDelta: epPick?.isLate ? 'LATE' : state.profile.lastDelta,
-          isLate: Boolean(epPick?.isLate),
-          favFaithful: blockPick.favFaithful,
-          favTraitor: blockPick.favTraitor,
-          isUser: true
-        },
-        ...state.friends
-      ].sort((a, b) => b.exp - a.exp);
+        if (ep > 1) {
+          if (res.banished_actual && pick.banished_pick === res.banished_actual) score += 10;
+          if (res.murdered_actual && pick.murdered_pick === res.murdered_actual) score += 10;
+          if (res.recruited_actual && pick.recruited_pick === res.recruited_actual) score += 15;
+        }
+      });
 
-      // Update header rank
-      const userRank = combined.findIndex(p => p.isUser) + 1;
-      document.getElementById('header-rank').textContent = `LV.${userRank}`;
-      document.getElementById('header-exp').textContent = `${state.profile.exp} EXP`;
+      // Simple survival bonus for active block picks
+      const block = getBlockInfo(state.currentEpisode || 1);
+      const latestBlockPick = playerPicks.find(p => String(p.block_id) === block.blockId);
+      if (latestBlockPick) {
+        const fCast = state.cast.find(c => c.name === latestBlockPick.fav_faithful);
+        const tCast = state.cast.find(c => c.name === latestBlockPick.fav_traitor);
+        if (fCast && fCast.status === 'Active') score += 5;
+        if (tCast && tCast.status === 'Active') score += 5;
+      }
+      return score;
+    }
 
-      const list = document.getElementById('leaderboard-list');
+    function renderStandings() {
+      const list = document.getElementById('leaderboardList');
+      if (!list) return;
       list.innerHTML = '';
 
-      combined.forEach((p, idx) => {
-        const avatar = getAvatar(p.avatarId);
-        const fMember = state.cast.find(c => c.name === p.favFaithful);
-        const tMember = state.cast.find(c => c.name === p.favTraitor);
-        const fAlive = fMember ? fMember.status === 'Alive' : true;
-        const tAlive = tMember ? tMember.status === 'Alive' : true;
+      const roster = state.players.length ? [...state.players] : [];
+      if (state.currentPlayer.nickname && !roster.some(p => String(p.player_id) === String(state.currentPlayer.player_id))) {
+        roster.push({ ...state.currentPlayer });
+      }
+
+      if (!roster.length) {
+        list.innerHTML = '<div style="color:var(--muted); padding:12px 0;">No players yet. Enter the castle and submit a turn!</div>';
+        return;
+      }
+
+      const ranked = roster
+        .map(p => ({ ...p, score: calculateScore(p.player_id) }))
+        .sort((a, b) => b.score - a.score);
+
+      const block = getBlockInfo(state.currentEpisode || 1);
+
+      ranked.forEach((p, idx) => {
+        const av = AVATARS.find(a => a.id === Number(p.avatar_id)) || AVATARS[0];
+        const bp = state.picks.find(pk => String(pk.player_id) === String(p.player_id) && String(pk.block_id) === block.blockId);
+        const fName = bp && bp.fav_faithful ? bp.fav_faithful : '—';
+        const tName = bp && bp.fav_traitor ? bp.fav_traitor : '—';
 
         const row = document.createElement('div');
-        row.className = `p-3 rounded border-2 ${p.isUser ? 'bg-[#1c2957] border-[#F5C542]' : 'bg-[#070b1a] border-[#4f5878]'}`;
+        row.className = 'party-row';
         row.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-10 h-10 shrink-0 bg-[#101836] border border-[#EAE6D9] rounded flex items-center justify-center">
-                ${avatar.svg}
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-pixel text-[10px] ${idx === 0 ? 'text-[#F5C542]' : 'text-white'} truncate">${p.name}</span>
-                  <span class="font-pixel text-[8px] px-1 py-0.5 rounded bg-[#101836] border border-[#4f5878] text-[#B8C0D9]">LV.${idx + 1}</span>
-                </div>
-                <div class="flex items-center gap-2 mt-1">
-                  <span class="font-retro text-sm ${p.isLate ? 'text-[#F5C542]' : 'text-[#3ED598]'}">
-                    ${p.isLate ? '(LATE)' : `Last: ${p.lastDelta}`}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="font-pixel text-xs text-[#F5C542]">${p.exp} EXP</div>
-            </div>
+          <div class="party-rank">LV.${idx + 1}</div>
+          <div class="party-sprite">${av.svg}</div>
+          <div class="party-info">
+            <div class="party-name">${escapeHtml(p.nickname || 'Guest')}</div>
+            <div class="party-sub">F: ${escapeHtml(fName)} | T: ${escapeHtml(tName)}</div>
           </div>
-
-          <div class="grid grid-cols-2 gap-3 mt-2.5 pt-2 border-t border-[#4f5878]/50">
-            <div>
-              <div class="flex justify-between font-retro text-sm leading-none mb-1">
-                <span class="text-[#3ED598] truncate">F: ${p.favFaithful}</span>
-                <span class="${fAlive ? 'text-[#3ED598]' : 'text-[#E04F5F]'}">${fAlive ? 'SAFE' : 'KO!'}</span>
-              </div>
-              <div class="stat-bar-bg">
-                <div class="stat-bar-hp" style="width: ${fAlive ? '100%' : '15%'}"></div>
-              </div>
-            </div>
-            <div>
-              <div class="flex justify-between font-retro text-sm leading-none mb-1">
-                <span class="text-[#E04F5F] truncate">T: ${p.favTraitor}</span>
-                <span class="${tAlive ? 'text-[#F5C542]' : 'text-[#B8C0D9]'}">${tAlive ? 'ALIVE' : 'BANISHED'}</span>
-              </div>
-              <div class="stat-bar-bg">
-                <div class="stat-bar-mp" style="width: ${tAlive ? '100%' : '10%'}"></div>
-              </div>
-            </div>
-          </div>
+          <div class="party-exp">${p.score} EXP</div>
         `;
         list.appendChild(row);
       });
     }
 
-    // =========================================================================
-    // 7. RENDER: CODEX TAB (12 PRESET CONTESTANTS)
-    // =========================================================================
-    function renderCodexTab() {
-      const grid = document.getElementById('codex-grid');
-      grid.innerHTML = '';
+    function renderCodex() {
+      const box = document.getElementById('castCodexList');
+      if (!box) return;
+      box.innerHTML = '';
 
-      state.cast.forEach((c, idx) => {
-        const statusColor =
-          c.status === 'Alive'
-            ? 'text-[#3ED598] border-[#3ED598]/60'
-            : c.status === 'Recruited'
-              ? 'text-[#F5C542] border-[#F5C542]/60'
-              : 'text-[#E04F5F] border-[#E04F5F]/60';
-
-        const card = document.createElement('div');
-        card.className = 'bg-[#070b1a] border-2 border-[#4f5878] rounded p-2.5 flex flex-col gap-2';
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-1">
-            <span class="font-pixel text-[9px] text-white truncate">${c.name.toUpperCase()}</span>
-            <span class="font-retro text-xs text-[#B8C0D9]">#${String(idx + 1).padStart(2, '0')}</span>
-          </div>
-          <div class="inline-block w-fit font-pixel text-[7px] px-1.5 py-0.5 border rounded ${statusColor}">
-            ${c.status.toUpperCase()}
-          </div>
-          <div>
-            <div class="flex justify-between font-retro text-sm text-[#B8C0D9] leading-none mb-1">
-              <span>NERVE</span>
-              <span>${c.grit}%</span>
-            </div>
-            <div class="stat-bar-bg">
-              <div class="${c.status === 'Alive' ? 'stat-bar-hp' : 'stat-bar-mp'}" style="width: ${c.status === 'Alive' ? c.grit : 12}%"></div>
-            </div>
-          </div>
+      state.cast.forEach(c => {
+        const dead = c.status && c.status !== 'Active';
+        const item = document.createElement('div');
+        item.className = 'cast-item' + (dead ? ' dead' : '');
+        item.innerHTML = `
+          <span>${escapeHtml(c.name)}</span>
+          <span class="status-pill ${dead ? 'pill-traitor' : 'pill-faithful'}">${escapeHtml(c.status || 'Active')}</span>
         `;
-        grid.appendChild(card);
+        box.appendChild(item);
       });
     }
 
-    // =========================================================================
-    // 8. NAVIGATION & EVENT HANDLERS
-    // =========================================================================
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    function renderGmPanel() {
+      const ep = Number(document.getElementById('gmEpisodeSelect')?.value || 1);
+      const isEp1 = ep === 1;
+      const bEl = document.getElementById('gmBanished');
+      const mEl = document.getElementById('gmMurdered');
+      const rEl = document.getElementById('gmRecruited');
 
-      document.querySelectorAll('.nav-tab').forEach(btn => {
+      populateCastSelect(bEl, isEp1 ? 'No Banishment (Ep 1)' : 'Select...', isEp1 ? null : 'NONE');
+      populateCastSelect(mEl, isEp1 ? 'No Murder (Ep 1)' : 'Select...', isEp1 ? null : 'NONE');
+      populateCastSelect(rEl, isEp1 ? 'No Recruitment (Ep 1)' : 'Select...', isEp1 ? null : 'NONE');
+
+      [bEl, mEl, rEl].forEach(el => {
+        if (!el) return;
+        el.disabled = isEp1;
+        if (isEp1) el.value = '';
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
-
-      if (tabName === 'status') renderStatusTab();
-      if (tabName === 'codex') renderCodexTab();
+      ['predict', 'standings', 'codex', 'rules'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tabName);
+      });
+      if (tabName === 'standings') renderStandings();
+      if (tabName === 'codex') renderCodex();
+      if (tabName === 'predict') renderPredictTab();
     }
 
-    function enterCastle() {
-      const inputEl = document.getElementById('nickname-input');
-      const input = inputEl ? inputEl.value.trim() : '';
-      state.profile.name = input || 'Traveller';
-      saveState();
-
-      const entryScreen = document.getElementById('entry-screen');
-      const appScreen = document.getElementById('app-screen');
-      const bottomNav = document.getElementById('bottom-nav');
-      if (entryScreen) entryScreen.classList.add('hidden');
-      if (appScreen) appScreen.classList.remove('hidden');
-      if (bottomNav) bottomNav.classList.remove('hidden');
-
-      const avatar = getAvatar(state.profile.avatarId);
-      const headerAvatar = document.getElementById('header-avatar');
-      const headerName = document.getElementById('header-name');
-      const headerClass = document.getElementById('header-class');
-      if (headerAvatar) headerAvatar.innerHTML = avatar.svg;
-      if (headerName) headerName.textContent = state.profile.name.toUpperCase();
-      if (headerClass) headerClass.textContent = avatar.name;
-
+    function showMainScreen() {
+      document.getElementById('entryScreen').classList.add('hidden');
+      document.getElementById('mainScreen').classList.remove('hidden');
+      initEpisodeSelectors();
       renderPredictTab();
-      renderStatusTab();
-      renderCodexTab();
-      showToast(`WELCOME, ${state.profile.name.toUpperCase()}!`);
+      renderStandings();
+      renderCodex();
+      renderGmPanel();
     }
 
-    function handleSubmitTurn() {
-      const ep = state.currentEpisode;
-      const ep1 = isEpisode1(ep);
-      const { block } = getBlockForEpisode(ep);
+    // =========================================================
+    // 4. EVENT WIRING & INITIALIZATION
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      const nickInput = document.getElementById('nicknameInput');
+      if (nickInput) nickInput.value = state.currentPlayer.nickname || '';
 
-      const banish = ep1 ? '' : document.getElementById('pick-banish').value;
-      const murder = ep1 ? 'No Murder / Shield Saved' : document.getElementById('pick-murder').value;
-      const recruit = ep1 ? 'No Recruitment' : document.getElementById('pick-recruit').value;
-      const favFaithful = document.getElementById('pick-fav-faithful').value;
-      const favTraitor = document.getElementById('pick-fav-traitor').value;
-      const isLate = document.getElementById('late-entry-toggle').checked;
+      renderAvatarGrid();
 
-      state.episodePicks[ep] = { banish, murder, recruit, isLate };
-      state.blockPicks[block] = { favFaithful, favTraitor };
-      saveState();
-
-      renderPredictTab();
-      renderStatusTab();
-      showToast(`EPISODE ${ep} TURN SAVED${isLate ? ' (LATE)' : ''}!`);
-    }
-
-    function handleGmRecalculate() {
-      const ep = state.currentEpisode;
-      if (isEpisode1(ep)) {
-        showToast('EPISODE 1 HAS NO ELIMINATIONS TO SCORE!');
-        return;
+      if (BACKEND_CONFIG.USE_SHEETS_BACKEND && !BACKEND_CONFIG.WEB_APP_URL.includes('PASTE_YOUR_')) {
+        updateSyncBadge('MODE: SYNCING...', 'var(--gold)');
+        try {
+          const remote = await fetchBackendState();
+          mergeRemoteState(remote);
+          updateSyncBadge('MODE: SHEETS LIVE', 'var(--faithful)');
+        } catch (err) {
+          updateSyncBadge('MODE: OFFLINE CACHE', 'var(--traitor)');
+          showToast('Using cached data (Sheet offline)');
+        }
+      } else {
+        updateSyncBadge('MODE: LOCAL DEMO', 'var(--gold)');
       }
 
-      const actualBanish = document.getElementById('gm-banish').value;
-      const actualMurder = document.getElementById('gm-murder').value;
-      const actualRecruit = document.getElementById('gm-recruit').value;
+      if (state.entered && state.currentPlayer.nickname) {
+        showMainScreen();
+      }
 
-      // Update Cast Codex status
-      state.cast.forEach(c => {
-        if (actualBanish && c.name === actualBanish) c.status = 'Banished';
-        if (actualMurder && c.name === actualMurder) c.status = 'Murdered';
-        if (actualRecruit && c.name === actualRecruit && c.status === 'Alive') c.status = 'Recruited';
+      // Enter the Castle
+      document.getElementById('enterCastleBtn')?.addEventListener('click', async () => {
+        const nick = (document.getElementById('nicknameInput')?.value || '').trim();
+        if (!nick) {
+          showToast('Please enter a nickname first!');
+          return;
+        }
+        state.currentPlayer.nickname = nick.slice(0, 20);
+        state.entered = true;
+
+        const existingIdx = state.players.findIndex(p => String(p.player_id) === String(state.currentPlayer.player_id));
+        const profileObj = {
+          player_id: state.currentPlayer.player_id,
+          nickname: state.currentPlayer.nickname,
+          avatar_id: state.currentPlayer.avatar_id,
+          created_at: new Date().toISOString()
+        };
+        if (existingIdx >= 0) state.players[existingIdx] = profileObj;
+        else state.players.push(profileObj);
+        saveState();
+
+        showMainScreen();
+
+        try {
+          const res = await postBackendAction({
+            action: 'register_player',
+            ...profileObj
+          });
+          if (res.ok && res.mode !== 'local-only') {
+            showToast('Hero saved to Castle Sheet!');
+          }
+        } catch (err) {
+          showToast('Saved locally (Sheet sync failed)');
+        }
       });
 
-      // Score current user's prediction
-      const pick = state.episodePicks[ep];
-      let earned = 0;
-      if (pick) {
-        if (actualBanish && pick.banish === actualBanish) earned += 10;
-        if (actualMurder && pick.murder === actualMurder) earned += 10;
-        if (actualRecruit && pick.recruit === actualRecruit) earned += 15;
-      }
-
-      state.profile.exp += earned;
-      state.profile.lastDelta = `+${earned}`;
-      saveState();
-
-      renderStatusTab();
-      renderCodexTab();
-      renderPredictTab();
-      showToast(`RESULTS APPLIED! YOU EARNED +${earned} EXP!`);
-    }
-
-    // Boot
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      const nickInput = document.getElementById('nickname-input');
-      if (nickInput) nickInput.value = state.profile.name || '';
-      renderAvatarGrid();
-      initEpisodeSelector();
-
-      const enterBtn = document.getElementById('enter-castle-btn');
-      if (enterBtn) enterBtn.addEventListener('click', enterCastle);
-
-      const switchBtn = document.getElementById('switch-profile-btn');
-      if (switchBtn) {
-        switchBtn.addEventListener('click', () => {
-          const appScreen = document.getElementById('app-screen');
-          const bottomNav = document.getElementById('bottom-nav');
-          const entryScreen = document.getElementById('entry-screen');
-          if (appScreen) appScreen.classList.add('hidden');
-          if (bottomNav) bottomNav.classList.add('hidden');
-          if (entryScreen) entryScreen.classList.remove('hidden');
-        });
-      }
-
-      document.querySelectorAll('.nav-tab').forEach(btn => {
+      // Nav tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      const submitBtn = document.getElementById('submit-turn-btn');
-      if (submitBtn) submitBtn.addEventListener('click', handleSubmitTurn);
+      // Episode selector
+      document.getElementById('episodeSelect')?.addEventListener('change', (e) => {
+        state.currentEpisode = Number(e.target.value) || 1;
+        saveState();
+        renderPredictTab();
+      });
 
-      const gmBtn = document.getElementById('gm-recalc-btn');
-      if (gmBtn) gmBtn.addEventListener('click', handleGmRecalculate);
+      // Submit turn
+      document.getElementById('submitPickBtn')?.addEventListener('click', async () => {
+        const ep = Number(state.currentEpisode || 1);
+        const block = getBlockInfo(ep);
+        const isEp1 = ep === 1;
+
+        const pickObj = {
+          episode: ep,
+          player_id: state.currentPlayer.player_id,
+          banished_pick: isEp1 ? '' : (document.getElementById('banishedSelect')?.value || ''),
+          murdered_pick: isEp1 ? '' : (document.getElementById('murderedSelect')?.value || ''),
+          recruited_pick: isEp1 ? '' : (document.getElementById('recruitedSelect')?.value || ''),
+          block_id: block.blockId,
+          fav_faithful: document.getElementById('favFaithfulSelect')?.value || '',
+          fav_traitor: document.getElementById('favTraitorSelect')?.value || '',
+          is_late: Boolean(document.getElementById('lateEntryCheck')?.checked),
+          submitted_at: new Date().toISOString()
+        };
+
+        const idx = state.picks.findIndex(p => Number(p.episode) === ep && String(p.player_id) === String(pickObj.player_id));
+        if (idx >= 0) state.picks[idx] = pickObj;
+        else state.picks.push(pickObj);
+        saveState();
+
+        try {
+          const res = await postBackendAction({
+            action: 'submit_pick',
+            ...pickObj
+          });
+          showToast(res.mode === 'local-only' ? 'Turn saved locally!' : 'Turn synced to Google Sheets!');
+        } catch (err) {
+          showToast('Saved locally (Sheet sync failed)');
+        }
+        renderStandings();
+      });
+
+      // Refresh from Sheet
+      document.getElementById('refreshBtn')?.addEventListener('click', async () => {
+        if (!BACKEND_CONFIG.USE_SHEETS_BACKEND) {
+          showToast('Sheets sync is OFF in config');
+          return;
+        }
+        try {
+          const remote = await fetchBackendState();
+          mergeRemoteState(remote);
+          updateSyncBadge('MODE: SHEETS LIVE', 'var(--faithful)');
+          renderPredictTab();
+          renderStandings();
+          renderCodex();
+          showToast('Castle synced!');
+        } catch (err) {
+          showToast('Could not reach Sheet');
+        }
+      });
+
+      // Change avatar / nickname
+      document.getElementById('switchPlayerBtn')?.addEventListener('click', () => {
+        document.getElementById('mainScreen').classList.add('hidden');
+        document.getElementById('entryScreen').classList.remove('hidden');
+        renderAvatarGrid();
+      });
+
+      // GM panel toggle & save
+      document.getElementById('toggleGmBtn')?.addEventListener('click', () => {
+        document.getElementById('gmPanel')?.classList.toggle('hidden');
+        renderGmPanel();
+      });
+
+      document.getElementById('gmEpisodeSelect')?.addEventListener('change', renderGmPanel);
+
+      document.getElementById('saveResultBtn')?.addEventListener('click', async () => {
+        const ep = Number(document.getElementById('gmEpisodeSelect')?.value || 1);
+        const isEp1 = ep === 1;
+        const resultObj = {
+          episode: ep,
+          banished_actual: isEp1 ? '' : (document.getElementById('gmBanished')?.value || ''),
+          murdered_actual: isEp1 ? '' : (document.getElementById('gmMurdered')?.value || ''),
+          recruited_actual: isEp1 ? '' : (document.getElementById('gmRecruited')?.value || ''),
+          no_murder: false,
+          no_recruitment: false,
+          notes: ''
+        };
+
+        const idx = state.results.findIndex(r => Number(r.episode) === ep);
+        if (idx >= 0) state.results[idx] = resultObj;
+        else state.results.push(resultObj);
+        saveState();
+        renderStandings();
+
+        if (BACKEND_CONFIG.USE_SHEETS_BACKEND) {
+          const gmKey = document.getElementById('gmKeyInput')?.value || '';
+          try {
+            const res = await postBackendAction({
+              action: 'save_result',
+              gm_key: gmKey,
+              ...resultObj
+            });
+            if (res.ok) showToast('Official result saved to Sheet!');
+            else showToast(res.error || 'Invalid GM key');
+          } catch (err) {
+            showToast('Failed to save result to Sheet');
+          }
+        } else {
+          showToast('Result saved locally!');
+        }
+      });
     });
   </script>
 </body>
